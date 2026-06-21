@@ -1,0 +1,836 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ResuméForge — Free ATS-Friendly Resume Builder</title>
+  <meta name="description" content="Build a beautiful, ATS-friendly resume for free. Fill in your details, preview live, and download as PDF — no watermarks, no paywalls." />
+  <meta name="keywords" content="free resume builder, ATS resume, PDF resume, no watermark" />
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            display: ['Playfair Display', 'serif'],
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body { font-family: 'Inter', sans-serif; background: #020617; }
+    /* Scrollbar */
+    ::-webkit-scrollbar { width: 5px; }
+    ::-webkit-scrollbar-track { background: #0f172a; }
+    ::-webkit-scrollbar-thumb { background: #3b4fd8; border-radius: 3px; }
+    /* Glassmorphism */
+    .glass {
+      background: rgba(255,255,255,0.04);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid rgba(255,255,255,0.07);
+    }
+    /* Gradient text */
+    .grad-text {
+      background: linear-gradient(135deg, #60a5fa 0%, #a78bfa 50%, #f472b6 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    /* Hero glow */
+    .hero-glow {
+      position: fixed;
+      top: -200px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 800px;
+      height: 400px;
+      background: radial-gradient(ellipse, rgba(26,62,247,0.15) 0%, transparent 70%);
+      pointer-events: none;
+      z-index: 0;
+    }
+    /* Tab buttons */
+    .tab-btn {
+      transition: all 0.25s ease;
+      border-radius: 10px;
+      font-size: 0.72rem;
+      font-weight: 600;
+      padding: 8px 4px 6px;
+      text-align: center;
+      color: #94a3b8;
+      cursor: pointer;
+      border: none;
+      background: transparent;
+    }
+    .tab-btn:hover { background: rgba(255,255,255,0.05); color: #e2e8f0; }
+    .tab-btn.active {
+      background: linear-gradient(135deg, #1a3ef7, #7c3aed);
+      color: #fff;
+      box-shadow: 0 0 24px rgba(26,62,247,0.4);
+    }
+    /* Inputs */
+    .forge-input {
+      background: rgba(255,255,255,0.04);
+      border: 1px solid rgba(255,255,255,0.09);
+      color: #e2e8f0;
+      border-radius: 9px;
+      padding: 9px 13px;
+      width: 100%;
+      font-size: 0.855rem;
+      transition: border-color 0.2s, background 0.2s, box-shadow 0.2s;
+      font-family: 'Inter', sans-serif;
+      outline: none;
+    }
+    .forge-input:focus {
+      border-color: #3b4fd8;
+      background: rgba(26,62,247,0.08);
+      box-shadow: 0 0 0 3px rgba(26,62,247,0.18);
+    }
+    .forge-input::placeholder { color: rgba(148,163,184,0.4); }
+    textarea.forge-input { resize: vertical; min-height: 80px; line-height: 1.65; }
+    /* Buttons */
+    .btn-add {
+      background: linear-gradient(135deg, rgba(26,62,247,0.15), rgba(124,58,237,0.15));
+      border: 1.5px dashed rgba(77,112,255,0.4);
+      color: #85a3ff;
+      padding: 8px 14px;
+      border-radius: 8px;
+      font-size: 0.78rem;
+      cursor: pointer;
+      transition: all 0.2s;
+      display: flex; align-items: center; gap: 5px;
+      font-family: 'Inter', sans-serif;
+    }
+    .btn-add:hover { background: rgba(26,62,247,0.25); border-color: #4d70ff; color: #fff; }
+    .btn-remove {
+      background: rgba(239,68,68,0.1);
+      border: 1px solid rgba(239,68,68,0.2);
+      color: #f87171;
+      padding: 4px 9px;
+      border-radius: 6px;
+      font-size: 0.72rem;
+      cursor: pointer;
+      transition: all 0.2s;
+      font-family: 'Inter', sans-serif;
+    }
+    .btn-remove:hover { background: rgba(239,68,68,0.22); }
+    /* Digital Heroes button */
+    .dh-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      background: linear-gradient(135deg, #1a3ef7 0%, #7c3aed 100%);
+      color: #fff;
+      font-weight: 700;
+      padding: 10px 20px;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: all 0.3s;
+      border: none;
+      font-size: 0.82rem;
+      letter-spacing: 0.02em;
+      box-shadow: 0 6px 28px rgba(26,62,247,0.45);
+      text-decoration: none;
+      white-space: nowrap;
+    }
+    .dh-btn:hover { transform: translateY(-2px); box-shadow: 0 10px 36px rgba(26,62,247,0.6); }
+    /* Download button */
+    #btn-download {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+      color: #fff;
+      font-weight: 700;
+      padding: 10px 22px;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: all 0.3s;
+      border: none;
+      box-shadow: 0 5px 22px rgba(16,185,129,0.35);
+      font-size: 0.82rem;
+      font-family: 'Inter', sans-serif;
+    }
+    #btn-download:hover { transform: translateY(-2px); box-shadow: 0 9px 30px rgba(16,185,129,0.5); }
+    /* Progress bar */
+    #progress-bar {
+      height: 3px;
+      background: linear-gradient(90deg, #1a3ef7, #7c3aed, #f472b6);
+      transition: width 0.45s ease;
+      border-radius: 2px;
+    }
+    /* Resume preview */
+    #resume-preview {
+      font-family: 'Inter', 'Arial', sans-serif;
+      font-size: 11pt;
+      line-height: 1.5;
+      color: #111827;
+      background: #ffffff;
+      padding: 42px 50px;
+      min-height: 842px;
+      width: 100%;
+    }
+    /* Resume inner */
+    #resume-preview .r-name         { font-size: 26pt; font-weight: 800; color: #0f172a; letter-spacing: -0.5px; line-height: 1.1; margin-bottom: 4px; }
+    #resume-preview .r-title        { font-size: 12pt; color: #475569; margin-bottom: 10px; font-weight: 400; }
+    #resume-preview .r-contact      { font-size: 8.5pt; color: #64748b; display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 18px; }
+    #resume-preview .r-contact a    { color: #1d4ed8; text-decoration: none; }
+    #resume-preview .r-top-rule     { border: none; border-top: 3px solid #1a3ef7; margin: 0 0 18px; }
+    #resume-preview .r-section-title{ font-size: 8.5pt; font-weight: 800; text-transform: uppercase; letter-spacing: 2px; color: #1a3ef7; margin: 18px 0 6px; }
+    #resume-preview .r-rule         { border: none; border-top: 1px solid #e2e8f0; margin: 4px 0 12px; }
+    #resume-preview .r-summary      { font-size: 9.5pt; color: #374151; line-height: 1.7; }
+    #resume-preview .r-entry        { margin-bottom: 13px; }
+    #resume-preview .r-entry-header { display: flex; justify-content: space-between; align-items: baseline; }
+    #resume-preview .r-role         { font-size: 10.5pt; font-weight: 700; color: #0f172a; }
+    #resume-preview .r-date         { font-size: 8.5pt; color: #64748b; white-space: nowrap; }
+    #resume-preview .r-company      { font-size: 9.5pt; color: #2563eb; font-weight: 600; margin-bottom: 3px; }
+    #resume-preview .r-bullets      { padding-left: 16px; margin: 3px 0 0; }
+    #resume-preview .r-bullets li   { font-size: 9pt; color: #374151; margin-bottom: 2.5px; line-height: 1.55; }
+    #resume-preview .r-skills-wrap  { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; }
+    #resume-preview .r-skill        { background: #eff6ff; color: #1d4ed8; font-size: 8.5pt; padding: 2.5px 9px; border-radius: 20px; font-weight: 600; border: 1px solid #bfdbfe; }
+    #resume-preview .r-edu-row      { display: flex; justify-content: space-between; margin-bottom: 8px; }
+    #resume-preview .r-edu-degree   { font-size: 10pt; font-weight: 700; color: #0f172a; }
+    #resume-preview .r-edu-school   { font-size: 9pt; color: #2563eb; font-weight: 600; }
+    #resume-preview .r-edu-meta     { font-size: 8.5pt; color: #64748b; text-align: right; }
+    #resume-preview .r-cert-item    { font-size: 9pt; color: #374151; margin-bottom: 4px; }
+    /* Print */
+    @media print {
+      body > * { display: none !important; }
+      #print-root { display: block !important; position: fixed; inset: 0; z-index: 99999; }
+      #resume-preview { padding: 18mm 20mm !important; box-shadow: none !important; }
+      @page { margin: 0; size: A4 portrait; }
+    }
+    /* Animate */
+    @keyframes fadeUp { from { opacity:0; transform:translateY(14px); } to { opacity:1; transform:translateY(0); } }
+    .animate-fade-up { animation: fadeUp 0.4s ease-out; }
+    /* Skill chip */
+    .skill-chip {
+      font-size: 0.72rem;
+      padding: 4px 11px;
+      border-radius: 20px;
+      background: rgba(255,255,255,0.05);
+      border: 1px solid rgba(255,255,255,0.08);
+      color: #94a3b8;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .skill-chip:hover { background: rgba(26,62,247,0.2); border-color: #3b4fd8; color: #fff; }
+  </style>
+</head>
+<body class="text-slate-100 min-h-screen relative">
+  <div class="hero-glow"></div>
+  <!-- ========== HEADER ========== -->
+  <header class="sticky top-0 z-50 glass" style="border-bottom:1px solid rgba(255,255,255,0.06);">
+    <div class="max-w-[1600px] mx-auto px-4 sm:px-6 py-3 flex items-center justify-between gap-4">
+      <!-- Logo -->
+      <div class="flex items-center gap-2.5 shrink-0">
+        <div class="w-9 h-9 rounded-xl flex items-center justify-center font-black text-base text-white shadow-lg"
+          style="background:linear-gradient(135deg,#1a3ef7,#7c3aed);">RF</div>
+        <span class="font-display font-bold text-lg text-white hidden sm:block">
+          Resumé<span class="grad-text">Forge</span>
+        </span>
+      </div>
+      <!-- Progress (desktop) -->
+      <div class="hidden md:block flex-1 max-w-xs">
+        <div class="flex justify-between text-xs text-slate-400 mb-1.5">
+          <span>Profile completion</span>
+          <span id="completion-pct" class="font-semibold text-white">0%</span>
+        </div>
+        <div class="rounded-full overflow-hidden" style="height:3px;background:rgba(255,255,255,0.07);">
+          <div id="progress-bar" style="width:0%"></div>
+        </div>
+      </div>
+      <!-- Actions -->
+      <div class="flex items-center gap-2.5">
+        <!-- Mobile preview toggle -->
+        <button id="btn-toggle" onclick="toggleMobile()"
+          class="lg:hidden text-xs text-slate-300 px-3 py-2 rounded-lg transition"
+          style="background:rgba(255,255,255,0.07);border:1px solid rgba(255,255,255,0.09);">
+          <span id="toggle-lbl">👁 Preview</span>
+        </button>
+        <!-- Built for Digital Heroes -->
+        <a href="https://digitalheroesco.com" target="_blank" rel="noopener noreferrer"
+           id="dh-header-btn" class="dh-btn hidden sm:inline-flex">
+          <svg width="13" height="13" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"/>
+          </svg>
+          Built for Digital Heroes
+        </a>
+        <!-- Download PDF -->
+        <button id="btn-download" onclick="downloadPDF()">
+          <svg width="15" height="15" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/>
+          </svg>
+          <span class="hidden sm:inline">Download PDF</span>
+        </button>
+      </div>
+    </div>
+  </header>
+  <!-- ========== MAIN ========== -->
+  <main class="max-w-[1600px] mx-auto px-4 sm:px-6 py-6 flex gap-6">
+    <!-- ===== EDITOR ===== -->
+    <section id="editor-panel" class="w-full lg:w-[42%] xl:w-[40%] shrink-0 flex flex-col gap-4 relative z-10">
+      <!-- Tabs -->
+      <div class="glass rounded-2xl p-1.5 grid grid-cols-5 gap-1">
+        <button class="tab-btn active" data-tab="basics" onclick="switchTab('basics')">
+          <div class="text-base mb-0.5">👤</div>Basics
+        </button>
+        <button class="tab-btn" data-tab="experience" onclick="switchTab('experience')">
+          <div class="text-base mb-0.5">💼</div>Work
+        </button>
+        <button class="tab-btn" data-tab="education" onclick="switchTab('education')">
+          <div class="text-base mb-0.5">🎓</div>Study
+        </button>
+        <button class="tab-btn" data-tab="skills" onclick="switchTab('skills')">
+          <div class="text-base mb-0.5">⚡</div>Skills
+        </button>
+        <button class="tab-btn" data-tab="certs" onclick="switchTab('certs')">
+          <div class="text-base mb-0.5">🏆</div>Awards
+        </button>
+      </div>
+      <!-- TAB: BASICS -->
+      <div id="tab-basics" class="tab-content flex flex-col gap-4 animate-fade-up">
+        <!-- Personal info -->
+        <div class="glass rounded-2xl p-5" style="border-left:3px solid #1a3ef7;">
+          <h2 class="text-sm font-bold text-slate-200 mb-4 flex items-center gap-2">
+            <span class="w-6 h-6 rounded-lg flex items-center justify-center text-xs"
+              style="background:rgba(26,62,247,0.2);color:#85a3ff;">👤</span>
+            Personal Information
+          </h2>
+          <div class="grid grid-cols-2 gap-3">
+            <div class="col-span-2">
+              <label class="block text-xs font-medium text-slate-400 mb-1.5">Full Name <span class="text-red-400">*</span></label>
+              <input id="inp-name" type="text" class="forge-input" placeholder="e.g. Shila Kerbaji Dhembre" oninput="liveUpdate()" />
+            </div>
+            <div class="col-span-2">
+              <label class="block text-xs font-medium text-slate-400 mb-1.5">Professional Title <span class="text-red-400">*</span></label>
+              <input id="inp-title" type="text" class="forge-input" placeholder="e.g. Senior UX Designer" oninput="liveUpdate()" />
+            </div>
+            <div>
+              <label class="block text-xs font-medium text-slate-400 mb-1.5">Email</label>
+              <input id="inp-email" type="email" class="forge-input" placeholder="you@email.com" oninput="liveUpdate()" />
+            </div>
+            <div>
+              <label class="block text-xs font-medium text-slate-400 mb-1.5">Phone</label>
+              <input id="inp-phone" type="tel" class="forge-input" placeholder="+1 555 000 0000" oninput="liveUpdate()" />
+            </div>
+            <div>
+              <label class="block text-xs font-medium text-slate-400 mb-1.5">Location</label>
+              <input id="inp-location" type="text" class="forge-input" placeholder="City, Country" oninput="liveUpdate()" />
+            </div>
+            <div>
+              <label class="block text-xs font-medium text-slate-400 mb-1.5">LinkedIn</label>
+              <input id="inp-linkedin" type="url" class="forge-input" placeholder="linkedin.com/in/…" oninput="liveUpdate()" />
+            </div>
+            <div class="col-span-2">
+              <label class="block text-xs font-medium text-slate-400 mb-1.5">Portfolio / Website</label>
+              <input id="inp-website" type="url" class="forge-input" placeholder="yourwebsite.com" oninput="liveUpdate()" />
+            </div>
+          </div>
+        </div>
+        <!-- Summary -->
+        <div class="glass rounded-2xl p-5" style="border-left:3px solid #7c3aed;">
+          <h2 class="text-sm font-bold text-slate-200 mb-4 flex items-center gap-2">
+            <span class="w-6 h-6 rounded-lg flex items-center justify-center text-xs"
+              style="background:rgba(124,58,237,0.2);color:#c4b5fd;">📝</span>
+            Professional Summary
+          </h2>
+          <textarea id="inp-summary" class="forge-input" rows="5"
+            placeholder="Write 2-4 sentences about your expertise, top achievements, and career goals. ATS-friendly and impact-focused."
+            oninput="liveUpdate()"></textarea>
+          <div class="flex justify-between mt-2">
+            <p class="text-xs text-slate-500">Aim for 50–200 words</p>
+            <p class="text-xs text-slate-500" id="sum-count">0 chars</p>
+          </div>
+        </div>
+      </div>
+      <!-- TAB: EXPERIENCE -->
+      <div id="tab-experience" class="tab-content hidden flex-col gap-4 animate-fade-up">
+        <div class="glass rounded-2xl p-5">
+          <div class="flex items-center justify-between mb-4">
+            <h2 class="text-sm font-bold text-slate-200 flex items-center gap-2">
+              <span class="w-6 h-6 rounded-lg flex items-center justify-center text-xs"
+                style="background:rgba(59,130,246,0.2);color:#93c5fd;">💼</span>
+              Work Experience
+            </h2>
+            <button class="btn-add" onclick="addExp()">
+              + Add Role
+            </button>
+          </div>
+          <div id="exp-list" class="flex flex-col gap-4"></div>
+        </div>
+      </div>
+      <!-- TAB: EDUCATION -->
+      <div id="tab-education" class="tab-content hidden flex-col gap-4 animate-fade-up">
+        <div class="glass rounded-2xl p-5">
+          <div class="flex items-center justify-between mb-4">
+            <h2 class="text-sm font-bold text-slate-200 flex items-center gap-2">
+              <span class="w-6 h-6 rounded-lg flex items-center justify-center text-xs"
+                style="background:rgba(16,185,129,0.2);color:#6ee7b7;">🎓</span>
+              Education
+            </h2>
+            <button class="btn-add" onclick="addEdu()">+ Add Degree</button>
+          </div>
+          <div id="edu-list" class="flex flex-col gap-4"></div>
+        </div>
+      </div>
+      <!-- TAB: SKILLS -->
+      <div id="tab-skills" class="tab-content hidden flex-col gap-4 animate-fade-up">
+        <div class="glass rounded-2xl p-5">
+          <h2 class="text-sm font-bold text-slate-200 mb-4 flex items-center gap-2">
+            <span class="w-6 h-6 rounded-lg flex items-center justify-center text-xs"
+              style="background:rgba(251,191,36,0.15);color:#fcd34d;">⚡</span>
+            Skills &amp; Technologies
+          </h2>
+          <p class="text-xs text-slate-400 mb-3">Comma-separated. These become clean tags on your resume.</p>
+          <textarea id="inp-skills" class="forge-input" rows="4"
+            placeholder="JavaScript, React, Node.js, Python, Figma, SQL, Leadership, Agile"
+            oninput="liveUpdate()"></textarea>
+          <div class="mt-4">
+            <p class="text-xs font-medium text-slate-500 mb-2.5">⚡ Quick-add:</p>
+            <div id="skill-chips" class="flex flex-wrap gap-2"></div>
+          </div>
+        </div>
+      </div>
+      <!-- TAB: CERTS -->
+      <div id="tab-certs" class="tab-content hidden flex-col gap-4 animate-fade-up">
+        <div class="glass rounded-2xl p-5">
+          <div class="flex items-center justify-between mb-4">
+            <h2 class="text-sm font-bold text-slate-200 flex items-center gap-2">
+              <span class="w-6 h-6 rounded-lg flex items-center justify-center text-xs"
+                style="background:rgba(249,115,22,0.2);color:#fdba74;">🏆</span>
+              Certifications &amp; Awards
+            </h2>
+            <button class="btn-add" onclick="addCert()">+ Add Entry</button>
+          </div>
+          <div id="cert-list" class="flex flex-col gap-4"></div>
+        </div>
+      </div>
+      <!-- DH button mobile -->
+      <a href="https://digitalheroesco.com" target="_blank" rel="noopener noreferrer"
+        class="dh-btn sm:hidden justify-center rounded-2xl py-3.5">
+        <svg width="14" height="14" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"/>
+        </svg>
+        Built for Digital Heroes
+      </a>
+    </section>
+    <!-- ===== PREVIEW ===== -->
+    <section id="preview-panel" class="hidden lg:flex flex-col flex-1 gap-3 min-w-0">
+      <!-- Label row -->
+      <div class="flex items-center justify-between px-1">
+        <div class="flex items-center gap-2">
+          <span class="inline-block w-2 h-2 rounded-full bg-emerald-400" style="animation:pulse 2s infinite;"></span>
+          <span class="text-xs font-medium text-slate-400">Live Preview — A4</span>
+        </div>
+        <span class="text-xs text-slate-500 flex items-center gap-1.5">
+          <svg width="11" height="11" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+          Matches printed PDF output
+        </span>
+      </div>
+      <!-- Paper -->
+      <div class="rounded-2xl overflow-auto flex-1" style="background:#1e293b;padding:18px;">
+        <div id="print-root">
+          <div id="resume-preview" class="shadow-2xl">
+            <!-- Placeholder -->
+            <div id="r-placeholder" style="display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:400px;gap:14px;color:#94a3b8;">
+              <div style="font-size:3.5rem;">📄</div>
+              <p style="font-size:0.95rem;font-weight:600;color:#cbd5e1;">Start typing on the left</p>
+              <p style="font-size:0.8rem;">Your resume updates instantly here</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+  <!-- ========== FOOTER ========== -->
+  <footer class="glass mt-10 relative z-10" style="border-top:1px solid rgba(255,255,255,0.06);">
+    <div class="max-w-[1600px] mx-auto px-4 sm:px-6 py-6 flex flex-col sm:flex-row items-center justify-between gap-5">
+      <!-- Dev info -->
+      <div class="text-center sm:text-left space-y-0.5">
+        <p class="text-xs text-slate-400">
+          <span class="font-semibold text-slate-200">Developer:</span> Shila Kerbaji Dhembre
+        </p>
+        <p class="text-xs text-slate-400">
+          <span class="font-semibold text-slate-200">Email:</span>
+          <a href="mailto:dhembreshila@gmail.com"
+            class="text-blue-400 hover:text-blue-300 transition ml-1">dhembreshila@gmail.com</a>
+        </p>
+      </div>
+      <!-- Brand -->
+      <div class="text-center">
+        <p class="font-display font-bold text-white">Resumé<span class="grad-text">Forge</span></p>
+        <p class="text-xs text-slate-500 mt-0.5">Free · Private · No Watermarks · No Paywalls</p>
+      </div>
+      <!-- DH footer link -->
+      <a href="https://digitalheroesco.com" target="_blank" rel="noopener noreferrer" class="dh-btn">
+        <svg width="13" height="13" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"/>
+        </svg>
+        Built for Digital Heroes
+      </a>
+    </div>
+  </footer>
+  <!-- ========== JAVASCRIPT ========== -->
+  <script>
+  /*──────────────────── State ────────────────────*/
+  let expList  = [];   // array of ids
+  let eduList  = [];
+  let certList = [];
+  let expCtr = 0, eduCtr = 0, certCtr = 0;
+  const QUICK_SKILLS = [
+    'JavaScript','TypeScript','Python','React','Vue','Angular','Node.js',
+    'SQL','MongoDB','AWS','Docker','Kubernetes','Figma','Git',
+    'Machine Learning','Leadership','Agile','Communication','Project Management',
+  ];
+  /*──────────────────── Init ────────────────────*/
+  document.addEventListener('DOMContentLoaded', () => {
+    buildSkillChips();
+    addExp();
+    addEdu();
+    addCert();
+    liveUpdate();
+  });
+  /*──────────────────── Skill chips ────────────────────*/
+  function buildSkillChips() {
+    const c = document.getElementById('skill-chips');
+    QUICK_SKILLS.forEach(s => {
+      const b = document.createElement('button');
+      b.className = 'skill-chip';
+      b.textContent = s;
+      b.onclick = () => appendSkill(s);
+      c.appendChild(b);
+    });
+  }
+  function appendSkill(skill) {
+    const el = document.getElementById('inp-skills');
+    const existing = el.value.split(',').map(x => x.trim().toLowerCase()).filter(Boolean);
+    if (!existing.includes(skill.toLowerCase())) {
+      el.value = el.value.trim()
+        ? el.value.trim().replace(/,?\s*$/, '') + ', ' + skill
+        : skill;
+      liveUpdate();
+    }
+  }
+  /*──────────────────── Tabs ────────────────────*/
+  function switchTab(name) {
+    document.querySelectorAll('.tab-content').forEach(t => {
+      t.classList.add('hidden');
+      t.classList.remove('flex');
+    });
+    const t = document.getElementById('tab-' + name);
+    t.classList.remove('hidden');
+    t.classList.add('flex');
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    document.querySelector(`.tab-btn[data-tab="${name}"]`).classList.add('active');
+  }
+  /*──────────────────── Experience ────────────────────*/
+  function addExp() {
+    const id = expCtr++;
+    expList.push(id);
+    const html = `
+      <div id="exp-${id}" class="rounded-xl p-4 border relative group"
+        style="background:rgba(255,255,255,0.03);border-color:rgba(255,255,255,0.07);">
+        <button class="btn-remove absolute top-3 right-3 opacity-0 group-hover:opacity-100 transition"
+          onclick="removeItem('exp',${id})">✕ Remove</button>
+        <div class="grid grid-cols-2 gap-3">
+          <div class="col-span-2">
+            <label class="block text-xs font-medium text-slate-400 mb-1">Job Title <span class="text-red-400">*</span></label>
+            <input type="text" id="exp-role-${id}" class="forge-input" placeholder="Senior Software Engineer" oninput="liveUpdate()" />
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-slate-400 mb-1">Company <span class="text-red-400">*</span></label>
+            <input type="text" id="exp-company-${id}" class="forge-input" placeholder="Acme Corp" oninput="liveUpdate()" />
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-slate-400 mb-1">Location</label>
+            <input type="text" id="exp-loc-${id}" class="forge-input" placeholder="Remote / New York" oninput="liveUpdate()" />
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-slate-400 mb-1">Start</label>
+            <input type="text" id="exp-start-${id}" class="forge-input" placeholder="Jan 2022" oninput="liveUpdate()" />
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-slate-400 mb-1">End</label>
+            <input type="text" id="exp-end-${id}" class="forge-input" placeholder="Present" oninput="liveUpdate()" />
+          </div>
+          <div class="col-span-2">
+            <label class="block text-xs font-medium text-slate-400 mb-1">Key Achievements</label>
+            <textarea id="exp-bullets-${id}" class="forge-input" rows="4"
+              placeholder="• Led team of 8 engineers, shipping product used by 200K+ users&#10;• Reduced load time 40% via caching and CDN optimization&#10;• Built CI/CD pipeline cutting deployment time by 60%"
+              oninput="liveUpdate()"></textarea>
+            <p class="text-xs text-slate-500 mt-1">Start each line with • for bullet points</p>
+          </div>
+        </div>
+      </div>`;
+    document.getElementById('exp-list').insertAdjacentHTML('beforeend', html);
+  }
+  /*──────────────────── Education ────────────────────*/
+  function addEdu() {
+    const id = eduCtr++;
+    eduList.push(id);
+    const html = `
+      <div id="edu-${id}" class="rounded-xl p-4 border relative group"
+        style="background:rgba(255,255,255,0.03);border-color:rgba(255,255,255,0.07);">
+        <button class="btn-remove absolute top-3 right-3 opacity-0 group-hover:opacity-100 transition"
+          onclick="removeItem('edu',${id})">✕ Remove</button>
+        <div class="grid grid-cols-2 gap-3">
+          <div class="col-span-2">
+            <label class="block text-xs font-medium text-slate-400 mb-1">Degree <span class="text-red-400">*</span></label>
+            <input type="text" id="edu-degree-${id}" class="forge-input" placeholder="B.S. Computer Science" oninput="liveUpdate()" />
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-slate-400 mb-1">Institution <span class="text-red-400">*</span></label>
+            <input type="text" id="edu-school-${id}" class="forge-input" placeholder="MIT" oninput="liveUpdate()" />
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-slate-400 mb-1">GPA / Grade</label>
+            <input type="text" id="edu-gpa-${id}" class="forge-input" placeholder="3.9 / 4.0" oninput="liveUpdate()" />
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-slate-400 mb-1">Year</label>
+            <input type="text" id="edu-year-${id}" class="forge-input" placeholder="2021" oninput="liveUpdate()" />
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-slate-400 mb-1">Location</label>
+            <input type="text" id="edu-loc-${id}" class="forge-input" placeholder="Cambridge, MA" oninput="liveUpdate()" />
+          </div>
+        </div>
+      </div>`;
+    document.getElementById('edu-list').insertAdjacentHTML('beforeend', html);
+  }
+  /*──────────────────── Certs ────────────────────*/
+  function addCert() {
+    const id = certCtr++;
+    certList.push(id);
+    const html = `
+      <div id="cert-${id}" class="rounded-xl p-4 border relative group"
+        style="background:rgba(255,255,255,0.03);border-color:rgba(255,255,255,0.07);">
+        <button class="btn-remove absolute top-3 right-3 opacity-0 group-hover:opacity-100 transition"
+          onclick="removeItem('cert',${id})">✕ Remove</button>
+        <div class="grid grid-cols-2 gap-3">
+          <div class="col-span-2">
+            <label class="block text-xs font-medium text-slate-400 mb-1">Name <span class="text-red-400">*</span></label>
+            <input type="text" id="cert-name-${id}" class="forge-input" placeholder="AWS Solutions Architect" oninput="liveUpdate()" />
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-slate-400 mb-1">Issuer</label>
+            <input type="text" id="cert-issuer-${id}" class="forge-input" placeholder="Amazon Web Services" oninput="liveUpdate()" />
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-slate-400 mb-1">Year</label>
+            <input type="text" id="cert-year-${id}" class="forge-input" placeholder="2023" oninput="liveUpdate()" />
+          </div>
+        </div>
+      </div>`;
+    document.getElementById('cert-list').insertAdjacentHTML('beforeend', html);
+  }
+  /*──────────────────── Remove ────────────────────*/
+  function removeItem(type, id) {
+    const el = document.getElementById(`${type}-${id}`);
+    if (el) { el.style.opacity = '0'; el.style.transform = 'scale(0.97)'; el.style.transition = '0.2s'; }
+    setTimeout(() => {
+      if (el) el.remove();
+      if (type === 'exp')  expList  = expList.filter(i => i !== id);
+      if (type === 'edu')  eduList  = eduList.filter(i => i !== id);
+      if (type === 'cert') certList = certList.filter(i => i !== id);
+      liveUpdate();
+    }, 200);
+  }
+  /*──────────────────── Helpers ────────────────────*/
+  function gv(id) { const e = document.getElementById(id); return e ? e.value.trim() : ''; }
+  function esc(s) {
+    return String(s)
+      .replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+  }
+  function parseBullets(text) {
+    return text.split('\n').map(l => l.replace(/^[•\-*]\s*/, '').trim()).filter(Boolean);
+  }
+  /*──────────────────── Progress ────────────────────*/
+  function calcProgress() {
+    const fields = ['inp-name','inp-title','inp-email','inp-phone','inp-location','inp-summary','inp-skills'];
+    let filled = fields.filter(id => gv(id)).length;
+    if (expList.some(id => gv(`exp-role-${id}`) && gv(`exp-company-${id}`))) filled++;
+    if (eduList.some(id => gv(`edu-degree-${id}`) && gv(`edu-school-${id}`))) filled++;
+    return Math.round((filled / (fields.length + 2)) * 100);
+  }
+  /*──────────────────── Live Update (Build Preview) ────────────────────*/
+  function liveUpdate() {
+    // Char count
+    const sum = document.getElementById('inp-summary');
+    const sc  = document.getElementById('sum-count');
+    if (sum && sc) sc.textContent = sum.value.length + ' chars';
+    // Progress
+    const pct = calcProgress();
+    const bar = document.getElementById('progress-bar');
+    const lbl = document.getElementById('completion-pct');
+    if (bar) bar.style.width = pct + '%';
+    if (lbl) lbl.textContent = pct + '%';
+    // Collect data
+    const name     = gv('inp-name');
+    const title    = gv('inp-title');
+    const email    = gv('inp-email');
+    const phone    = gv('inp-phone');
+    const location = gv('inp-location');
+    const linkedin = gv('inp-linkedin');
+    const website  = gv('inp-website');
+    const summary  = gv('inp-summary');
+    const skillsRaw= gv('inp-skills');
+    const pv = document.getElementById('resume-preview');
+    const hasAny = name || title || summary || skillsRaw
+      || expList.some(id => gv(`exp-role-${id}`))
+      || eduList.some(id => gv(`edu-degree-${id}`));
+    if (!hasAny) {
+      pv.innerHTML = `<div id="r-placeholder" style="display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:400px;gap:14px;color:#94a3b8;"><div style="font-size:3.5rem;">📄</div><p style="font-size:0.95rem;font-weight:600;color:#cbd5e1;">Start typing on the left</p><p style="font-size:0.8rem;">Your resume updates instantly here</p></div>`;
+      return;
+    }
+    // Contact line
+    let contactParts = [];
+    if (email)    contactParts.push(esc(email));
+    if (phone)    contactParts.push(esc(phone));
+    if (location) contactParts.push(esc(location));
+    if (linkedin) contactParts.push(esc(linkedin.replace(/^https?:\/\//,'')));
+    if (website)  contactParts.push(esc(website.replace(/^https?:\/\//,'')));
+    // Experience section
+    let expHtml = '';
+    const expData = expList
+      .map(id => ({
+        role:    gv(`exp-role-${id}`),
+        company: gv(`exp-company-${id}`),
+        loc:     gv(`exp-loc-${id}`),
+        start:   gv(`exp-start-${id}`),
+        end:     gv(`exp-end-${id}`),
+        bullets: parseBullets(document.getElementById(`exp-bullets-${id}`)?.value || ''),
+      }))
+      .filter(e => e.role || e.company);
+    if (expData.length) {
+      expHtml = '<div class="r-section-title">Work Experience</div><hr class="r-rule" />';
+      expData.forEach(e => {
+        const dates = [e.start, e.end].filter(Boolean).join(' – ');
+        const sub   = [e.company, e.loc].filter(Boolean).join(' · ');
+        expHtml += `
+          <div class="r-entry">
+            <div class="r-entry-header">
+              <div class="r-role">${esc(e.role)}</div>
+              ${dates ? `<div class="r-date">${esc(dates)}</div>` : ''}
+            </div>
+            ${sub ? `<div class="r-company">${esc(sub)}</div>` : ''}
+            ${e.bullets.length ? `<ul class="r-bullets">${e.bullets.map(b=>`<li>${esc(b)}</li>`).join('')}</ul>` : ''}
+          </div>`;
+      });
+    }
+    // Education section
+    let eduHtml = '';
+    const eduData = eduList
+      .map(id => ({
+        degree: gv(`edu-degree-${id}`),
+        school: gv(`edu-school-${id}`),
+        gpa:    gv(`edu-gpa-${id}`),
+        year:   gv(`edu-year-${id}`),
+        loc:    gv(`edu-loc-${id}`),
+      }))
+      .filter(e => e.degree || e.school);
+    if (eduData.length) {
+      eduHtml = '<div class="r-section-title">Education</div><hr class="r-rule" />';
+      eduData.forEach(e => {
+        eduHtml += `
+          <div class="r-edu-row">
+            <div>
+              <div class="r-edu-degree">${esc(e.degree)}</div>
+              ${e.school ? `<div class="r-edu-school">${esc(e.school)}</div>` : ''}
+            </div>
+            <div class="r-edu-meta">
+              ${e.year ? `<div>${esc(e.year)}</div>` : ''}
+              ${e.gpa  ? `<div>GPA: ${esc(e.gpa)}</div>` : ''}
+              ${e.loc  ? `<div>${esc(e.loc)}</div>` : ''}
+            </div>
+          </div>`;
+      });
+    }
+    // Skills section
+    let skillsHtml = '';
+    const skills = skillsRaw.split(',').map(s => s.trim()).filter(Boolean);
+    if (skills.length) {
+      skillsHtml = `
+        <div class="r-section-title">Skills</div>
+        <hr class="r-rule" />
+        <div class="r-skills-wrap">${skills.map(s=>`<span class="r-skill">${esc(s)}</span>`).join('')}</div>`;
+    }
+    // Certs section
+    let certHtml = '';
+    const certData = certList
+      .map(id => ({ name: gv(`cert-name-${id}`), issuer: gv(`cert-issuer-${id}`), year: gv(`cert-year-${id}`) }))
+      .filter(c => c.name);
+    if (certData.length) {
+      certHtml = '<div class="r-section-title">Certifications &amp; Awards</div><hr class="r-rule" />';
+      certData.forEach(c => {
+        const meta = [c.issuer, c.year].filter(Boolean).join(' · ');
+        certHtml += `<div class="r-cert-item"><strong>${esc(c.name)}</strong>${meta ? ` <span style="color:#64748b;">— ${esc(meta)}</span>` : ''}</div>`;
+      });
+    }
+    // Assemble resume
+    pv.innerHTML = `
+      ${name  ? `<div class="r-name">${esc(name)}</div>` : ''}
+      ${title ? `<div class="r-title">${esc(title)}</div>` : ''}
+      ${contactParts.length ? `<div class="r-contact">${contactParts.map(p=>`<span>${p}</span>`).join('')}</div>` : ''}
+      ${(name || title) ? '<hr class="r-top-rule" />' : ''}
+      ${summary ? `<div class="r-section-title">Professional Summary</div><hr class="r-rule" /><div class="r-summary">${esc(summary)}</div>` : ''}
+      ${expHtml}
+      ${eduHtml}
+      ${skillsHtml}
+      ${certHtml}
+    `;
+  }
+  /*──────────────────── PDF Download ────────────────────*/
+  function downloadPDF() {
+    const name = gv('inp-name') || 'Resume';
+    const orig = document.title;
+    document.title = name.replace(/\s+/g,'_') + '_Resume';
+    const style = document.createElement('style');
+    style.id = 'print-inject';
+    style.textContent = `
+      @media print {
+        body > * { display: none !important; }
+        #print-root { display: block !important; position: fixed; inset: 0; z-index: 9999; background: #fff; }
+        #resume-preview { padding: 16mm 18mm !important; box-shadow: none !important; }
+        @page { margin: 0; size: A4 portrait; }
+      }
+    `;
+    document.head.appendChild(style);
+    window.print();
+    setTimeout(() => {
+      document.title = orig;
+      document.getElementById('print-inject')?.remove();
+    }, 2000);
+  }
+  /*──────────────────── Mobile toggle ────────────────────*/
+  let mobileShowPreview = false;
+  function toggleMobile() {
+    mobileShowPreview = !mobileShowPreview;
+    const ed = document.getElementById('editor-panel');
+    const pv = document.getElementById('preview-panel');
+    const lb = document.getElementById('toggle-lbl');
+    if (mobileShowPreview) {
+      ed.classList.add('hidden');
+      pv.classList.remove('hidden');
+      pv.classList.add('flex');
+      lb.textContent = '✏️ Edit';
+    } else {
+      ed.classList.remove('hidden');
+      pv.classList.add('hidden');
+      pv.classList.remove('flex');
+      lb.textContent = '👁 Preview';
+    }
+  }
+  </script>
+</body>
+</html>
